@@ -53,8 +53,13 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/register":
             return self.reply(404, "接口不存在")
-        host = "127.0.0.1:%d" % self.server.server_port
-        if self.headers.get("Host") != host or self.headers.get("Origin") != "http://" + host:
+        port = self.server.server_port
+        hosts = self.headers.get_all("Host", [])
+        if (
+            len(hosts) != 1
+            or hosts[0] not in (f"127.0.0.1:{port}", f"localhost:{port}")
+            or self.headers.get_all("Origin") != [f"http://{hosts[0]}"]
+        ):
             return self.reply(403, "请从本地预览页注册")
         try:
             size = int(self.headers.get("Content-Length", "0"))

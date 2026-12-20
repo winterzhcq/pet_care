@@ -45,7 +45,26 @@ trigger.onclick = () => {
   showPanel(registered);
 };
 document.querySelector("#another").onclick = () => showPanel(false);
+let activeRequest = null;
+
+function setPending(pending) {
+  submit.disabled = pending;
+  submit.textContent = pending ? "注册中…" : "立即注册";
+  document.querySelector("#pending-tip").hidden = !pending;
+  for (const input of form.querySelectorAll("input")) input.readOnly = pending;
+}
+
+function finishRequest() {
+  clearTimeout(activeRequest.timer);
+  activeRequest = null;
+  setPending(false);
+}
+
 function closeAccount() {
+  if (activeRequest) {
+    activeRequest.controller.abort();
+    finishRequest();
+  }
   form.reset();
   clearError();
   dialog.close();
@@ -72,19 +91,22 @@ form.onsubmit = async (event) => {
   }
   if (confirmation.value !== password.value) return fail("两次输入的密码不一致", confirmation);
 
-  submit.disabled = true;
-  submit.textContent = "注册中…";
-  for (const input of form.querySelectorAll("input")) input.readOnly = true;
+  setPending(true);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  const request = { controller, timer };
+  activeRequest = request;
   try {
     const response = await fetch("/api/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: number, password: password.value }),
-      signal: AbortSignal.timeout(10000),
+      signal: controller.signal,
     });
     const data = await response.json();
+    if (activeRequest !== request) return;
     if (response.status !== 201) {
-      if (dialog.open) fail(data.message || "注册失败，请稍后再试", response.status === 409 ? phone : null);
+      fail(data.message || "注册失败，请稍后再试", response.status === 409 ? phone : null);
       return;
     }
     form.reset();
@@ -95,12 +117,10 @@ form.onsubmit = async (event) => {
     } catch {
       // The account is saved even when this browser cannot remember the status.
     }
-    if (dialog.open) showPanel(true);
+    showPanel(true);
   } catch {
-    if (dialog.open) fail("无法确认注册结果，请检查本地服务后重试");
+    if (activeRequest === request) fail("无法确认注册结果，账号可能已创建，请检查本地服务后重试");
   } finally {
-    submit.disabled = false;
-    submit.textContent = "立即注册";
-    for (const input of form.querySelectorAll("input")) input.readOnly = false;
+    if (activeRequest === request) finishRequest();
   }
 };
