@@ -9,6 +9,7 @@
       content="暖爪宠物洗护提供宠物洗澡、修剪、护理、除浮毛和基础健康清洁服务，支持电话与微信预约。"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script src="register.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -22,8 +23,33 @@
         <a href="#space">环境</a>
         <a href="#contact">预约</a>
       </nav>
-      <a class="header-action" href="#contact">立即预约</a>
+      <div class="header-actions">
+        <a class="header-action" href="#contact">立即预约</a>
+        <button id="register" class="button secondary" aria-haspopup="dialog">注册</button>
+      </div>
     </header>
+
+    <dialog id="account" aria-labelledby="account-title">
+      <button type="button" id="dismiss" aria-label="关闭">×</button>
+      <h2 id="account-title">注册暖爪账号</h2>
+      <form id="signup" method="post" novalidate>
+        <p>账号仅保存在本机，请使用独立密码。</p>
+        <label for="phone">手机号</label>
+        <input id="phone" type="tel" autocomplete="tel" placeholder="请输入 11 位手机号" required autofocus />
+        <label for="password">设置密码</label>
+        <input id="password" type="password" autocomplete="new-password" aria-describedby="password-tip" required />
+        <small id="password-tip">8 至 128 位，不能全为空格</small>
+        <label for="confirm-password">确认密码</label>
+        <input id="confirm-password" type="password" autocomplete="new-password" required />
+        <div id="signup-error" role="alert"></div>
+        <button class="button primary full" type="submit">立即注册</button>
+      </form>
+      <div id="registered" hidden>
+        <p>此浏览器已完成本地注册。欢迎来到暖爪宠物洗护！</p>
+        <button type="button" class="button primary full" id="finish">完成</button>
+        <button type="button" class="button secondary full" id="another">注册其他账号</button>
+      </div>
+    </dialog>
 
     <main id="top">
       <section class="hero section">

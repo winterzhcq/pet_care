@@ -676,3 +676,122 @@ cite {
     margin-top: 8px;
   }
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(0.95);
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+#account {
+  width: min(420px, 94vw);
+  max-height: 92dvh;
+  padding: clamp(18px, 5vw, 32px);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+#account::backdrop {
+  background: rgba(26, 49, 41, 0.48);
+}
+
+body:has(#account[open]) {
+  overflow: hidden;
+}
+
+#dismiss {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  background: transparent;
+}
+
+#account h2 {
+  margin: 0 32px 0 0;
+  font-size: 24px;
+}
+
+#account p,
+#password-tip {
+  color: #52645a;
+  font-size: 14px;
+}
+
+#signup label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+
+#signup input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #85948c;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+
+#account :focus-visible,
+#register:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+#signup-error {
+  color: #a43216;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .site-header {
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 620px) {
+  #register {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-action,
+  #register {
+    padding-inline: 7px;
+  }
+
+  .brand {
+    gap: 5px;
+    font-size: 14px;
+  }
+}
